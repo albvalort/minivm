@@ -1,4 +1,4 @@
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 enum Operations {
     Push(i64),
     Add,
@@ -8,13 +8,16 @@ enum Operations {
     Halt,
     Jump(usize),
     JumpIfZero(usize),
+    Dup,
 }
 
 #[derive(Debug)]
 enum VMError {
     _StackOverflow,
     StackUnderflow,
-    InstructionNotFound,
+    InstructionNotFound(String),
+    NotPushingANumber,
+    InvalidJump,
 }
 
 struct VM {
@@ -22,6 +25,8 @@ struct VM {
     _program_counter: usize,
     _result: i64,
     _halted: bool,
+    _step_number: usize,
+    _instructions: Vec<Operations>,
 }
 
 impl VM {
@@ -36,10 +41,12 @@ impl VM {
                     println!("{:?}", self.stack_print()?);
                 }
                 Operations::Halt => self.stack_halt()?,
-                Operations::Jump(dst) => self.stack_jump(dst),
-                Operations::JumpIfZero(dst) => self.stack_jump_if_zero(dst),
+                Operations::Jump(dst) => self.stack_jump(dst)?,
+                Operations::JumpIfZero(dst) => self.stack_jump_if_zero(dst)?,
+                Operations::Dup => self.stack_dup()?,
             }
             self._program_counter += 1;
+            self._step_number += 1;
         }
         Ok(0)
     }
@@ -74,9 +81,39 @@ impl VM {
         self._halted = true;
         Ok(())
     }
+    fn stack_jump(&mut self, destination: usize) -> Result<(), VMError> {
+        if destination > self._instructions.len() {
+            return Err(VMError::InvalidJump);
+        }
+        self._program_counter = destination - 1;
+        Ok(())
+    }
+    fn stack_jump_if_zero(&mut self, destination: usize) -> Result<(), VMError> {
+        let value_1 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
+
+        if value_1 != 0 {
+            return Ok(());
+        }
+
+        if destination > self._instructions.len() {
+            return Err(VMError::InvalidJump);
+        }
+
+        self._program_counter = destination - 1;
+        Ok(())
+    }
+    fn stack_dup(&mut self) -> Result<(), VMError> {
+        let value_1 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
+        self._stack.push(value_1);
+        self._stack.push(value_1);
+        Ok(())
+    }
 }
 
-fn trim_value(input: &str) -> {}
+fn trim_value(input: &str) -> &str {
+    let list: Vec<&str> = input.split(['(', ')']).collect();
+    return list[1];
+}
 
 fn tokenize_instructions(input: &str) -> Result<Vec<Operations>, VMError> {
     let mut tokens: Vec<Operations> = vec![];
@@ -88,14 +125,31 @@ fn tokenize_instructions(input: &str) -> Result<Vec<Operations>, VMError> {
             "Mul" => tokens.push(Operations::Mul),
             "Print" => tokens.push(Operations::Print),
             "Halt" => tokens.push(Operations::Halt),
+            "Dup" => tokens.push(Operations::Dup),
             _ => {
-                if word_trimmed.starts_with("Push(") {
-                    let number: Vec<&str> = word.split(['(', ')']).collect();
+                if word_trimmed.starts_with("Push") {
+                    let number_stringed: &str = trim_value(word_trimmed);
 
-                    match number[1].parse::<i64>() {
+                    match number_stringed.parse::<i64>() {
                         Ok(x) => tokens.push(Operations::Push(x)),
-                        Err(_) => return Err(VMError::InstructionNotFound),
+                        Err(_) => return Err(VMError::NotPushingANumber),
                     };
+                } else if word_trimmed.starts_with("JumpIfZero") {
+                    let number_stringed: &str = trim_value(word_trimmed);
+
+                    match number_stringed.parse::<usize>() {
+                        Ok(x) => tokens.push(Operations::JumpIfZero(x)),
+                        Err(_) => return Err(VMError::NotPushingANumber),
+                    };
+                } else if word_trimmed.starts_with("Jump") {
+                    let number_stringed: &str = trim_value(word_trimmed);
+
+                    match number_stringed.parse::<usize>() {
+                        Ok(x) => tokens.push(Operations::Jump(x)),
+                        Err(_) => return Err(VMError::NotPushingANumber),
+                    };
+                } else {
+                    return Err(VMError::InstructionNotFound(word_trimmed.to_string()));
                 }
             }
         }
@@ -105,22 +159,27 @@ fn tokenize_instructions(input: &str) -> Result<Vec<Operations>, VMError> {
 }
 
 fn main() {
+    //let instructions = "Push(2), Push(3), Add, Push(4), Mul, Print, Halt";
+    //let instructions = "Push(5), Push(2), Sub, Print, Halt";
+    let instructions = "Push(3), Dup, JumpIfZero(8), Dup, Print, Push(1), Sub, Jump(1), Halt";
+    let tokenized_instructions = match tokenize_instructions(instructions) {
+        Ok(value) => value,
+        Err(error) => panic!("{:?}", error),
+    };
+
+    println!("{:?}", tokenized_instructions);
+
     let mut vm = VM {
         _stack: vec![],
         _program_counter: 0,
         _result: 1,
         _halted: false,
+        _step_number: 0,
+        _instructions: tokenized_instructions.clone(),
     };
 
-    //let instructions = "Push(2), Push(3), Add, Push(4), Mul, Print, Halt";
-    let instructions = "Push(5), Push(2), Sub, Print, Halt";
-
-    let tokenized_instructions = match tokenize_instructions(instructions) {
-        Ok(value) => value,
-        Err(error) => panic!("{:?}", error),
-    };
-    println!("{:?}", tokenized_instructions);
     println!("Start program counter: {:?}", vm._program_counter);
     let _ = vm.run(tokenized_instructions);
     println!("End program counter: {:?}", vm._program_counter);
+    println!("Steps made {:?}", vm._step_number);
 }
