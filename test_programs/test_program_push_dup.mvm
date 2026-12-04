@@ -1,0 +1,8 @@
+hola:               Push(3)
+                    Dup
+                    Print
+                    Push(1)
+                    Sub
+         hola           Dup
+                    JumpIfNotZero(1)
+                    Halt

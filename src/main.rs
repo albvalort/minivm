@@ -13,6 +13,7 @@ enum Operations {
     Swap,
     Div,
     Mod,
+    JumpIfNotZero(usize),
 }
 
 #[derive(Debug)]
@@ -23,6 +24,7 @@ enum VMError {
     NotPushingANumber,
     InvalidJump,
     DivisionByZero,
+    MaxStepsReached,
 }
 
 struct VM {
@@ -33,6 +35,7 @@ struct VM {
     _step_number: usize,
     _instructions: Vec<Operations>,
     _debug_print: bool,
+    _step_limit: usize,
 }
 
 impl VM {
@@ -54,11 +57,15 @@ impl VM {
                 Operations::Swap => self.stack_swap()?,
                 Operations::Div => self.stack_div()?,
                 Operations::Mod => self.stack_mod()?,
+                Operations::JumpIfNotZero(dst) => self.stack_jump_if_not_zero(dst)?,
             }
             self._program_counter += 1;
             self._step_number += 1;
             if self._debug_print {
                 println!("{:?}", self._stack)
+            }
+            if self._step_number > self._step_limit {
+                return Err(VMError::MaxStepsReached);
             }
         }
         Ok(0)
@@ -115,6 +122,20 @@ impl VM {
         self._program_counter = destination - 1;
         Ok(())
     }
+    fn stack_jump_if_not_zero(&mut self, destination: usize) -> Result<(), VMError> {
+        let value_1 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
+
+        if value_1 == 0 {
+            return Ok(());
+        }
+
+        if destination > self._instructions.len() {
+            return Err(VMError::InvalidJump);
+        }
+
+        self._program_counter = destination - 1;
+        Ok(())
+    }
     fn stack_dup(&mut self) -> Result<(), VMError> {
         let value_1 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
         self._stack.push(value_1);
@@ -160,10 +181,13 @@ fn trim_value(input: &str) -> &str {
     return list[1];
 }
 
-fn tokenize_instructions(input: &str) -> Result<Vec<Operations>, VMError> {
+fn tokenize_instructions(input: &str, separator: char) -> Result<Vec<Operations>, VMError> {
     let mut tokens: Vec<Operations> = vec![];
-    for word in input.split(',') {
+    for word in input.split(separator) {
         let word_trimmed = word.trim();
+        if word_trimmed.is_empty() {
+            continue;
+        }
         match word_trimmed {
             "Add" => tokens.push(Operations::Add),
             "Sub" => tokens.push(Operations::Sub),
@@ -190,6 +214,13 @@ fn tokenize_instructions(input: &str) -> Result<Vec<Operations>, VMError> {
                         Ok(x) => tokens.push(Operations::JumpIfZero(x)),
                         Err(_) => return Err(VMError::NotPushingANumber),
                     };
+                } else if word_trimmed.starts_with("JumpIfNotZero") {
+                    let number_stringed: &str = trim_value(word_trimmed);
+
+                    match number_stringed.parse::<usize>() {
+                        Ok(x) => tokens.push(Operations::JumpIfNotZero(x)),
+                        Err(_) => return Err(VMError::NotPushingANumber),
+                    };
                 } else if word_trimmed.starts_with("Jump") {
                     let number_stringed: &str = trim_value(word_trimmed);
 
@@ -208,11 +239,23 @@ fn tokenize_instructions(input: &str) -> Result<Vec<Operations>, VMError> {
 }
 
 fn main() {
-    //let instructions = "Push(2), Push(3), Add, Push(4), Mul, Print, Halt";
-    //let instructions = "Push(5), Push(2), Sub, Print, Halt";
-    //let instructions = "Push(3), Dup, JumpIfZero(8), Dup, Print, Push(1), Sub, Jump(1), Halt";
-    let instructions = "Push(1), Push(2), Swap, Pop, Print, Halt";
-    let tokenized_instructions = match tokenize_instructions(instructions) {
+    let file_content: String =
+        match std::fs::read_to_string("test_programs/test_program_push_dup.mvm") {
+            Ok(x) => x,
+            Err(x) => panic!("{:?}", x),
+        };
+
+    let instructions = (file_content.as_str(), '\n');
+    //let instructions = ("Push(2), Push(3), Add, Push(4), Mul, Print, Halt", ',');
+    //let instructions = ("Push(5), Push(2), Sub, Print, Halt", ',');
+    //let instructions = ("Push(3), Dup, JumpIfZero(8), Dup, Print, Push(1), Sub, Jump(1), Halt", ',');
+    // /let instructions = ("Push(1), Push(2), Swap, Pop, Print, Halt", ',');
+    // let instructions: (&str, char) = (
+    //     "Push(3), Dup, Print, Push(1), Sub, Dup, JumpIfNotZero(1), Halt",
+    //     ',',
+    // );
+    //let instructions = ("Push(3)\n Dup\n Print\n Push(1)\n Sub\n Dup\n JumpIfNotZero(1)\n Halt", '\n'); //\n
+    let tokenized_instructions = match tokenize_instructions(instructions.0, instructions.1) {
         Ok(value) => value,
         Err(error) => panic!("{:?}", error),
     };
@@ -226,7 +269,8 @@ fn main() {
         _halted: false,
         _step_number: 0,
         _instructions: tokenized_instructions.clone(),
-        _debug_print: true,
+        _debug_print: false,
+        _step_limit: 9999,
     };
 
     println!("Start program counter: {:?}", vm._program_counter);
