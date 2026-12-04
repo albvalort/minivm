@@ -181,6 +181,55 @@ fn trim_value(input: &str) -> &str {
     return list[1];
 }
 
+fn get_token(input: &str) -> Result<Operations, VMError> {
+    let return_value = match input {
+        "Add" => Operations::Add,
+        "Sub" => Operations::Sub,
+        "Mul" => Operations::Mul,
+        "Print" => Operations::Print,
+        "Halt" => Operations::Halt,
+        "Dup" => Operations::Dup,
+        "Pop" => Operations::Pop,
+        "Swap" => Operations::Swap,
+        "Div" => Operations::Div,
+        "Mod" => Operations::Mod,
+        _ => {
+            if input.starts_with("Push") {
+                let number_stringed: &str = trim_value(input);
+
+                match number_stringed.parse::<i64>() {
+                    Ok(x) => Operations::Push(x),
+                    Err(_) => return Err(VMError::NotPushingANumber),
+                }
+            } else if input.starts_with("JumpIfZero") {
+                let number_stringed: &str = trim_value(input);
+
+                match number_stringed.parse::<usize>() {
+                    Ok(x) => Operations::JumpIfZero(x),
+                    Err(_) => return Err(VMError::NotPushingANumber),
+                }
+            } else if input.starts_with("JumpIfNotZero") {
+                let number_stringed: &str = trim_value(input);
+
+                match number_stringed.parse::<usize>() {
+                    Ok(x) => Operations::JumpIfNotZero(x),
+                    Err(_) => return Err(VMError::NotPushingANumber),
+                }
+            } else if input.starts_with("Jump") {
+                let number_stringed: &str = trim_value(input);
+
+                match number_stringed.parse::<usize>() {
+                    Ok(x) => Operations::Jump(x),
+                    Err(_) => return Err(VMError::NotPushingANumber),
+                }
+            } else {
+                return Err(VMError::InstructionNotFound(input.to_string()));
+            }
+        }
+    };
+    return Ok(return_value);
+}
+
 fn tokenize_instructions(input: &str, separator: char) -> Result<Vec<Operations>, VMError> {
     let mut tokens: Vec<Operations> = vec![];
     for word in input.split(separator) {
@@ -188,51 +237,7 @@ fn tokenize_instructions(input: &str, separator: char) -> Result<Vec<Operations>
         if word_trimmed.is_empty() {
             continue;
         }
-        match word_trimmed {
-            "Add" => tokens.push(Operations::Add),
-            "Sub" => tokens.push(Operations::Sub),
-            "Mul" => tokens.push(Operations::Mul),
-            "Print" => tokens.push(Operations::Print),
-            "Halt" => tokens.push(Operations::Halt),
-            "Dup" => tokens.push(Operations::Dup),
-            "Pop" => tokens.push(Operations::Pop),
-            "Swap" => tokens.push(Operations::Swap),
-            "Div" => tokens.push(Operations::Div),
-            "Mod" => tokens.push(Operations::Mod),
-            _ => {
-                if word_trimmed.starts_with("Push") {
-                    let number_stringed: &str = trim_value(word_trimmed);
-
-                    match number_stringed.parse::<i64>() {
-                        Ok(x) => tokens.push(Operations::Push(x)),
-                        Err(_) => return Err(VMError::NotPushingANumber),
-                    };
-                } else if word_trimmed.starts_with("JumpIfZero") {
-                    let number_stringed: &str = trim_value(word_trimmed);
-
-                    match number_stringed.parse::<usize>() {
-                        Ok(x) => tokens.push(Operations::JumpIfZero(x)),
-                        Err(_) => return Err(VMError::NotPushingANumber),
-                    };
-                } else if word_trimmed.starts_with("JumpIfNotZero") {
-                    let number_stringed: &str = trim_value(word_trimmed);
-
-                    match number_stringed.parse::<usize>() {
-                        Ok(x) => tokens.push(Operations::JumpIfNotZero(x)),
-                        Err(_) => return Err(VMError::NotPushingANumber),
-                    };
-                } else if word_trimmed.starts_with("Jump") {
-                    let number_stringed: &str = trim_value(word_trimmed);
-
-                    match number_stringed.parse::<usize>() {
-                        Ok(x) => tokens.push(Operations::Jump(x)),
-                        Err(_) => return Err(VMError::NotPushingANumber),
-                    };
-                } else {
-                    return Err(VMError::InstructionNotFound(word_trimmed.to_string()));
-                }
-            }
-        }
+        tokens.push(get_token(word_trimmed)?);
     }
 
     return Ok(tokens);

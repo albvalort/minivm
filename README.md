@@ -54,14 +54,14 @@ The program to run is set in `main.rs`.
  
 ## TODO
  
-- [ ] `Pop`: drop the top of the stack
-- [ ] `Swap`: swap the top two numbers
+- [x] `Pop`: drop the top of the stack
+- [x] `Swap`: swap the top two numbers
 - [ ] Comments in programs (everything after `#`)
-- [ ] `Div` and `Mod`, with a `DivisionByZero` error
-- [ ] `JumpIfNotZero(n)`
-- [ ] Programs on many lines, one instruction per line
+- [x] `Div` and `Mod`, with a `DivisionByZero` error
+- [x] `JumpIfNotZero(n)`
+- [x] Programs on many lines, one instruction per line
 - [ ] Comparisons: `Eq`, `Lt`, `Gt`
-- [ ] Step limit, to stop infinite loops
+- [x] Step limit, to stop infinite loops
 - [ ] Labels (`loop:`) instead of instruction numbers
 - [ ] `Neg`, `Inc` and `Dec`
 - [ ] Read the program from a file
