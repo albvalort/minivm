@@ -1,0 +1,11 @@
+{
+  "name": "tree-sitter-mvm",
+  "version": "0.1.0",
+  "description": "Tree-sitter grammar for the minivm bytecode language",
+  "main": "bindings/node",
+  "keywords": ["tree-sitter", "parser", "mvm"],
+  "license": "MIT",
+  "devDependencies": {
+    "tree-sitter-cli": "^0.25.0"
+  }
+}

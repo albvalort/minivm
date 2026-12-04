@@ -1,0 +1,7 @@
+Push(5)
+loop:
+  Dup, Print   # print and keep a copy
+  Dec
+  Dup
+  JumpIfNotZero(loop)
+Halt

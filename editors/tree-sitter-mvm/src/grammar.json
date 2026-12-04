@@ -1,0 +1,340 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/grammar.schema.json",
+  "name": "mvm",
+  "word": "identifier",
+  "rules": {
+    "source_file": {
+      "type": "REPEAT",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "label_definition"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "instruction"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_separator"
+          }
+        ]
+      }
+    },
+    "_separator": {
+      "type": "STRING",
+      "value": ","
+    },
+    "instruction": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "simple_instruction"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "instruction_with_argument"
+        }
+      ]
+    },
+    "simple_instruction": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "stack_op"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "arith_op"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "logic_op"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "io_op"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "control_op"
+        }
+      ]
+    },
+    "instruction_with_argument": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "opcode",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "data_opcode"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "jump_opcode"
+              }
+            ]
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "FIELD",
+          "name": "argument",
+          "content": {
+            "type": "SYMBOL",
+            "name": "argument"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
+    },
+    "stack_op": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "Pop"
+        },
+        {
+          "type": "STRING",
+          "value": "Dup"
+        },
+        {
+          "type": "STRING",
+          "value": "Swap"
+        },
+        {
+          "type": "STRING",
+          "value": "Over"
+        },
+        {
+          "type": "STRING",
+          "value": "Rot"
+        }
+      ]
+    },
+    "arith_op": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "Add"
+        },
+        {
+          "type": "STRING",
+          "value": "Sub"
+        },
+        {
+          "type": "STRING",
+          "value": "Mul"
+        },
+        {
+          "type": "STRING",
+          "value": "Div"
+        },
+        {
+          "type": "STRING",
+          "value": "Mod"
+        },
+        {
+          "type": "STRING",
+          "value": "Neg"
+        },
+        {
+          "type": "STRING",
+          "value": "Inc"
+        },
+        {
+          "type": "STRING",
+          "value": "Dec"
+        }
+      ]
+    },
+    "logic_op": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "Eq"
+        },
+        {
+          "type": "STRING",
+          "value": "Lt"
+        },
+        {
+          "type": "STRING",
+          "value": "Gt"
+        },
+        {
+          "type": "STRING",
+          "value": "And"
+        },
+        {
+          "type": "STRING",
+          "value": "Or"
+        },
+        {
+          "type": "STRING",
+          "value": "Not"
+        }
+      ]
+    },
+    "io_op": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "Print"
+        },
+        {
+          "type": "STRING",
+          "value": "PrintStr"
+        },
+        {
+          "type": "STRING",
+          "value": "Input"
+        }
+      ]
+    },
+    "control_op": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "Halt"
+        },
+        {
+          "type": "STRING",
+          "value": "Ret"
+        }
+      ]
+    },
+    "data_opcode": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "Push"
+        },
+        {
+          "type": "STRING",
+          "value": "Store"
+        },
+        {
+          "type": "STRING",
+          "value": "Load"
+        }
+      ]
+    },
+    "jump_opcode": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "Jump"
+        },
+        {
+          "type": "STRING",
+          "value": "JumpIfZero"
+        },
+        {
+          "type": "STRING",
+          "value": "JumpIfNotZero"
+        },
+        {
+          "type": "STRING",
+          "value": "Call"
+        },
+        {
+          "type": "STRING",
+          "value": "CallNative"
+        }
+      ]
+    },
+    "argument": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "number"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "identifier"
+        }
+      ]
+    },
+    "label_definition": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ":"
+        }
+      ]
+    },
+    "number": {
+      "type": "PATTERN",
+      "value": "-?\\d+"
+    },
+    "identifier": {
+      "type": "PATTERN",
+      "value": "[A-Za-z_][A-Za-z0-9_]*"
+    },
+    "comment": {
+      "type": "TOKEN",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "#"
+          },
+          {
+            "type": "PATTERN",
+            "value": "[^\\n]*"
+          }
+        ]
+      }
+    }
+  },
+  "extras": [
+    {
+      "type": "PATTERN",
+      "value": "\\s"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "comment"
+    }
+  ],
+  "conflicts": [],
+  "precedences": [],
+  "externals": [],
+  "inline": [],
+  "supertypes": [],
+  "reserved": {}
+}

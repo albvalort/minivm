@@ -1,0 +1,16 @@
+[package]
+name = "zed-mvm"
+version = "0.0.2"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+zed_extension_api = "0.7.0"
+
+# The language server in `lsp/` is a normal program, not part of the wasm.
+[workspace]
+exclude = ["lsp"]

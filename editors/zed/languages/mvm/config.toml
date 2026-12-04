@@ -1,0 +1,15 @@
+name = "MVM"
+grammar = "mvm"
+path_suffixes = ["mvm"]
+line_comments = ["# "]
+# Keep it equal to WIDTH in lsp/src/main.rs.
+tab_size = 8
+hard_tabs = false
+# Labels go in column 0 and instructions are always one level in.
+# After any line that starts in column 0, the next line is indented.
+increase_indent_pattern = '^\S'
+# Typing the `:` of a label moves it back to column 0.
+decrease_indent_pattern = '^\s*[A-Za-z_][A-Za-z0-9_]*\s*:'
+brackets = [
+  { start = "(", end = ")", close = true, newline = false },
+]

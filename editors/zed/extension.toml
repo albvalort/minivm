@@ -1,0 +1,20 @@
+id = "mvm"
+name = "MVM"
+version = "0.0.2"
+schema_version = 1
+authors = ["Alberto"]
+description = "Syntax highlighting for the minivm bytecode language (.mvm)."
+
+[lib]
+kind = "Rust"
+version = "0.7.0"
+
+[language_servers.mvm-lsp]
+name = "MVM LSP"
+languages = ["MVM"]
+
+[grammars.mvm]
+# Only used by "Rebuild" in Zed. `install.sh` uses the compiled files in this folder.
+repository = "https://github.com/albvalort/minivm"
+rev = "main"
+path = "editors/tree-sitter-mvm"

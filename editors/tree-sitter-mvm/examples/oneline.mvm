@@ -1,0 +1,1 @@
+Push(2), Push(3), Add, Push(4), Mul, Print, Halt

@@ -1,0 +1,329 @@
+[
+  {
+    "type": "argument",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "arith_op",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "control_op",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "data_opcode",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "instruction",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "instruction_with_argument",
+          "named": true
+        },
+        {
+          "type": "simple_instruction",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "instruction_with_argument",
+    "named": true,
+    "fields": {
+      "argument": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "argument",
+            "named": true
+          }
+        ]
+      },
+      "opcode": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "data_opcode",
+            "named": true
+          },
+          {
+            "type": "jump_opcode",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "io_op",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "jump_opcode",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "label_definition",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "logic_op",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "simple_instruction",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "arith_op",
+          "named": true
+        },
+        {
+          "type": "control_op",
+          "named": true
+        },
+        {
+          "type": "io_op",
+          "named": true
+        },
+        {
+          "type": "logic_op",
+          "named": true
+        },
+        {
+          "type": "stack_op",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "source_file",
+    "named": true,
+    "root": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "instruction",
+          "named": true
+        },
+        {
+          "type": "label_definition",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "stack_op",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "(",
+    "named": false
+  },
+  {
+    "type": ")",
+    "named": false
+  },
+  {
+    "type": ",",
+    "named": false
+  },
+  {
+    "type": ":",
+    "named": false
+  },
+  {
+    "type": "Add",
+    "named": false
+  },
+  {
+    "type": "And",
+    "named": false
+  },
+  {
+    "type": "Call",
+    "named": false
+  },
+  {
+    "type": "CallNative",
+    "named": false
+  },
+  {
+    "type": "Dec",
+    "named": false
+  },
+  {
+    "type": "Div",
+    "named": false
+  },
+  {
+    "type": "Dup",
+    "named": false
+  },
+  {
+    "type": "Eq",
+    "named": false
+  },
+  {
+    "type": "Gt",
+    "named": false
+  },
+  {
+    "type": "Halt",
+    "named": false
+  },
+  {
+    "type": "Inc",
+    "named": false
+  },
+  {
+    "type": "Input",
+    "named": false
+  },
+  {
+    "type": "Jump",
+    "named": false
+  },
+  {
+    "type": "JumpIfNotZero",
+    "named": false
+  },
+  {
+    "type": "JumpIfZero",
+    "named": false
+  },
+  {
+    "type": "Load",
+    "named": false
+  },
+  {
+    "type": "Lt",
+    "named": false
+  },
+  {
+    "type": "Mod",
+    "named": false
+  },
+  {
+    "type": "Mul",
+    "named": false
+  },
+  {
+    "type": "Neg",
+    "named": false
+  },
+  {
+    "type": "Not",
+    "named": false
+  },
+  {
+    "type": "Or",
+    "named": false
+  },
+  {
+    "type": "Over",
+    "named": false
+  },
+  {
+    "type": "Pop",
+    "named": false
+  },
+  {
+    "type": "Print",
+    "named": false
+  },
+  {
+    "type": "PrintStr",
+    "named": false
+  },
+  {
+    "type": "Push",
+    "named": false
+  },
+  {
+    "type": "Ret",
+    "named": false
+  },
+  {
+    "type": "Rot",
+    "named": false
+  },
+  {
+    "type": "Store",
+    "named": false
+  },
+  {
+    "type": "Sub",
+    "named": false
+  },
+  {
+    "type": "Swap",
+    "named": false
+  },
+  {
+    "type": "comment",
+    "named": true,
+    "extra": true
+  },
+  {
+    "type": "identifier",
+    "named": true
+  },
+  {
+    "type": "number",
+    "named": true
+  }
+]

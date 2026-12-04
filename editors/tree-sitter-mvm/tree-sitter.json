@@ -1,0 +1,18 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+  "grammars": [
+    {
+      "name": "mvm",
+      "camelcase": "Mvm",
+      "title": "MVM",
+      "scope": "source.mvm",
+      "file-types": ["mvm"],
+      "injection-regex": "^mvm$"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "Tree-sitter grammar for the minivm bytecode language"
+  }
+}
