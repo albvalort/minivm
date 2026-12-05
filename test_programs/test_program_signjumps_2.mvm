@@ -1,0 +1,9 @@
+# cuenta atrás de 3 a 1
+        Push(3)
+loop:   Dup
+        Print
+        Push(1)
+        Sub
+        Dup
+        JumpIfNotZero(loop)   # vuelve a loop mientras no llegue a 0
+        Halt

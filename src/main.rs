@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 #[derive(Debug, Clone)]
 enum Operations {
     Push(i64),
@@ -29,6 +31,7 @@ enum VMError {
     InvalidJump,
     DivisionByZero,
     MaxStepsReached,
+    LabelNotFound(String),
 }
 
 struct VM {
@@ -40,6 +43,7 @@ struct VM {
     _instructions: Vec<Operations>,
     _debug_print: bool,
     _step_limit: usize,
+    _label_list: Vec<usize>,
 }
 
 impl VM {
@@ -257,8 +261,22 @@ fn trim_value(input: &str) -> &str {
     return list[1];
 }
 
-fn get_token(input: &str) -> Result<Operations, VMError> {
-    let return_value = match input {
+fn resolve_target(arg: &str, label_map: &HashMap<&str, usize>) -> Result<usize, VMError> {
+    if let Ok(x) = arg.parse::<usize>() {
+        return Ok(x);
+    }
+
+    label_map
+        .get(arg.trim())
+        .copied()
+        .ok_or_else(|| VMError::LabelNotFound(arg.to_string()))
+}
+
+fn get_token(
+    input: (&str, usize),
+    label_map: &HashMap<&str, usize>,
+) -> Result<Operations, VMError> {
+    let return_value = match input.0 {
         "Add" => Operations::Add,
         "Sub" => Operations::Sub,
         "Mul" => Operations::Mul,
@@ -270,109 +288,109 @@ fn get_token(input: &str) -> Result<Operations, VMError> {
         "Div" => Operations::Div,
         "Mod" => Operations::Mod,
         _ => {
-            if input.starts_with("Push") {
-                let number_stringed: &str = trim_value(input);
+            if input.0.starts_with("Push") {
+                let number_stringed: &str = trim_value(input.0);
 
                 match number_stringed.parse::<i64>() {
                     Ok(x) => Operations::Push(x),
                     Err(_) => return Err(VMError::NotPushingANumber),
                 }
-            } else if input.starts_with("JumpIfZero") {
-                let number_stringed: &str = trim_value(input);
-
-                match number_stringed.parse::<usize>() {
-                    Ok(x) => Operations::JumpIfZero(x),
-                    Err(_) => return Err(VMError::NotPushingANumber),
-                }
-            } else if input.starts_with("JumpIfNotZero") {
-                let number_stringed: &str = trim_value(input);
-
-                match number_stringed.parse::<usize>() {
-                    Ok(x) => Operations::JumpIfNotZero(x),
-                    Err(_) => return Err(VMError::NotPushingANumber),
-                }
-            } else if input.starts_with("JumpIfNeg") {
-                let number_stringed: &str = trim_value(input);
-
-                match number_stringed.parse::<usize>() {
-                    Ok(x) => Operations::JumpIfNeg(x),
-                    Err(_) => return Err(VMError::NotPushingANumber),
-                }
-            } else if input.starts_with("JumpIfNotNeg") {
-                let number_stringed: &str = trim_value(input);
-
-                match number_stringed.parse::<usize>() {
-                    Ok(x) => Operations::JumpIfNotNeg(x),
-                    Err(_) => return Err(VMError::NotPushingANumber),
-                }
-            } else if input.starts_with("JumpIfPos") {
-                let number_stringed: &str = trim_value(input);
-
-                match number_stringed.parse::<usize>() {
-                    Ok(x) => Operations::JumpIfPos(x),
-                    Err(_) => return Err(VMError::NotPushingANumber),
-                }
-            } else if input.starts_with("JumpIfNotPos") {
-                let number_stringed: &str = trim_value(input);
-
-                match number_stringed.parse::<usize>() {
-                    Ok(x) => Operations::JumpIfNotPos(x),
-                    Err(_) => return Err(VMError::NotPushingANumber),
-                }
-            } else if input.starts_with("Jump") {
-                let number_stringed: &str = trim_value(input);
-
-                match number_stringed.parse::<usize>() {
-                    Ok(x) => Operations::Jump(x),
-                    Err(_) => return Err(VMError::NotPushingANumber),
-                }
+            } else if input.0.starts_with("JumpIfZero") {
+                let target = resolve_target(trim_value(input.0), label_map)?;
+                Operations::JumpIfZero(target)
+            } else if input.0.starts_with("JumpIfNotZero") {
+                let target = resolve_target(trim_value(input.0), label_map)?;
+                Operations::JumpIfNotZero(target)
+            } else if input.0.starts_with("JumpIfNeg") {
+                let target = resolve_target(trim_value(input.0), label_map)?;
+                Operations::JumpIfNeg(target)
+            } else if input.0.starts_with("JumpIfNotNeg") {
+                let target = resolve_target(trim_value(input.0), label_map)?;
+                Operations::JumpIfNotNeg(target)
+            } else if input.0.starts_with("JumpIfPos") {
+                let target = resolve_target(trim_value(input.0), label_map)?;
+                Operations::JumpIfPos(target)
+            } else if input.0.starts_with("JumpIfNotPos") {
+                let target = resolve_target(trim_value(input.0), label_map)?;
+                Operations::JumpIfNotPos(target)
+            } else if input.0.starts_with("Jump") {
+                let target = resolve_target(trim_value(input.0), label_map)?;
+                Operations::Jump(target)
             } else {
-                return Err(VMError::InstructionNotFound(input.to_string()));
+                return Err(VMError::InstructionNotFound(input.0.to_string()));
             }
         }
     };
     return Ok(return_value);
 }
 
-fn tokenize_instructions(input: &str, separator: char) -> Result<Vec<Operations>, VMError> {
+fn tokenize_instructions(
+    input: Vec<&str>,
+    labels_map: &HashMap<&str, usize>,
+) -> Result<Vec<Operations>, VMError> {
     let mut tokens: Vec<Operations> = vec![];
-    for line in input.split(separator) {
+    for (i, line) in input.iter().enumerate() {
         let line_trimmed = line.trim();
         if line_trimmed.starts_with('#') || line_trimmed.is_empty() {
             continue;
         }
-        'word_separator: for word in line_trimmed.split(' ') {
+        'word_separator: for word in line_trimmed.split_whitespace() {
             if word.starts_with('#') {
                 break 'word_separator;
             }
-            if word.is_empty() {
-                continue;
-            }
-            tokens.push(get_token(word)?);
+            tokens.push(get_token((word, i), labels_map)?);
         }
     }
 
     return Ok(tokens);
 }
 
+fn clean_instructions(
+    input: &str,
+    separator: char,
+) -> Result<(Vec<&str>, HashMap<&str, usize>), VMError> {
+    let mut cleaned_instructions: Vec<&str> = vec![];
+    let mut label_pairs: HashMap<&str, usize> = HashMap::new();
+    let mut instruction_index: usize = 0;
+
+    for line in input.split(separator) {
+        let code = line.split('#').next().unwrap_or("").trim();
+
+        if code.is_empty() {
+            continue;
+        }
+
+        let instruction = match code.split_once(':') {
+            Some((label, instruction)) => {
+                label_pairs.insert(label.trim(), instruction_index);
+                instruction.trim()
+            }
+            None => code,
+        };
+
+        instruction_index += instruction.split_whitespace().count();
+        cleaned_instructions.push(instruction);
+    }
+
+    Ok((cleaned_instructions, label_pairs))
+}
+
 fn main() {
-    let test_file = "test_program_signjumps.mvm";
+    let test_file = "test_program_signjumps_2.mvm";
     let file_content: String = match std::fs::read_to_string(format!("test_programs/{test_file}")) {
         Ok(x) => x,
         Err(x) => panic!("{:?}", x),
     };
 
     let instructions = (file_content.as_str(), '\n');
-    //let instructions = ("Push(2), Push(3), Add, Push(4), Mul, Print, Halt", ',');
-    //let instructions = ("Push(5), Push(2), Sub, Print, Halt", ',');
-    //let instructions = ("Push(3), Dup, JumpIfZero(8), Dup, Print, Push(1), Sub, Jump(1), Halt", ',');
-    // /let instructions = ("Push(1), Push(2), Swap, Pop, Print, Halt", ',');
-    // let instructions: (&str, char) = (
-    //     "Push(3), Dup, Print, Push(1), Sub, Dup, JumpIfNotZero(1), Halt",
-    //     ',',
-    // );
-    //let instructions = ("Push(3)\n Dup\n Print\n Push(1)\n Sub\n Dup\n JumpIfNotZero(1)\n Halt", '\n'); //\n
-    let tokenized_instructions = match tokenize_instructions(instructions.0, instructions.1) {
+
+    let (cleaned_instructions, labels_map) =
+        match clean_instructions(instructions.0, instructions.1) {
+            Ok(value) => value,
+            Err(error) => panic!("{:?}", error),
+        };
+
+    let tokenized_instructions = match tokenize_instructions(cleaned_instructions, &labels_map) {
         Ok(value) => value,
         Err(error) => panic!("{:?}", error),
     };
@@ -388,6 +406,7 @@ fn main() {
         _instructions: tokenized_instructions.clone(),
         _debug_print: false,
         _step_limit: 9999,
+        _label_list: vec![],
     };
 
     println!("Start program counter: {:?}", vm._program_counter);
