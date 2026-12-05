@@ -1,7 +1,4 @@
-use std::{
-    collections::HashMap,
-    fmt::{self, write},
-};
+use std::{collections::HashMap, fmt};
 
 #[derive(Debug, Clone)]
 enum Operations {
@@ -46,7 +43,7 @@ impl fmt::Display for VMError {
             VMError::InvalidJump => write!(f, "invalid jump"),
             VMError::DivisionByZero => write!(f, "division by zero"),
             VMError::MaxStepsReached => write!(f, "max steps of the vm"),
-            _ => write!(f, "{self:?}"),
+            // _ => write!(f, "{self:?}"),
         }
     }
 }
