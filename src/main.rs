@@ -20,6 +20,7 @@ enum Operations {
     JumpIfNotNeg(usize),
     JumpIfPos(usize),
     JumpIfNotPos(usize),
+    Cmp,
 }
 
 #[derive(Debug)]
@@ -84,6 +85,7 @@ impl VM {
                 Operations::JumpIfNotNeg(dst) => self.stack_jump_if_not_neg(dst)?,
                 Operations::JumpIfPos(dst) => self.stack_jump_if_pos(dst)?,
                 Operations::JumpIfNotPos(dst) => self.stack_jump_if_not_pos(dst)?,
+                Operations::Cmp => self.stack_cmp()?,
             }
             self._program_counter += 1;
             self._step_number += 1;
@@ -268,6 +270,19 @@ impl VM {
         self._stack.push(value_2 % value_1);
         Ok(())
     }
+    fn stack_cmp(&mut self) -> Result<(), VMError> {
+        let value_1 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
+        let value_2 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
+        if value_2 > value_1 {
+            self._stack.push(1);
+        } else if value_2 == value_1 {
+            self._stack.push(0);
+        } else {
+            self._stack.push(-1);
+        }
+
+        Ok(())
+    }
 }
 
 fn trim_value(input: &str) -> &str {
@@ -301,6 +316,7 @@ fn get_token(
         "Swap" => Operations::Swap,
         "Div" => Operations::Div,
         "Mod" => Operations::Mod,
+        "Cmp" => Operations::Cmp,
         _ => {
             if input.0.starts_with("Push") {
                 let number_stringed: &str = trim_value(input.0);

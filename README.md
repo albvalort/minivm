@@ -60,10 +60,10 @@ The program to run is set in `main.rs`.
 - [x] `Div` and `Mod`, with a `DivisionByZero` error
 - [x] `JumpIfNotZero(n)`
 - [x] Programs on many lines, one instruction per line
-- [ ] Sign jumps: `JumpIfNeg(n)`, `JumpIfNotNeg(n)`, `JumpIfPos(n)`, `JumpIfNotPos(n)`
-- [ ] `Cmp`: pop two numbers and push -1, 0 or 1 (like `lcmp` in the JVM)
+- [x] Sign jumps: `JumpIfNeg(n)`, `JumpIfNotNeg(n)`, `JumpIfPos(n)`, `JumpIfNotPos(n)`
+- [x] `Cmp`: pop two numbers and push -1, 0 or 1 (like `lcmp` in the JVM)
 - [x] Step limit, to stop infinite loops
-- [ ] Labels (`loop:`) instead of instruction numbers
+- [x] Labels (`loop:`) instead of instruction numbers
 - [ ] `Neg`, `Inc` and `Dec`
 - [ ] Read the program from a file
 - [ ] Local variables: `Store(n)` and `Load(n)`
