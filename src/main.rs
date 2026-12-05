@@ -6,14 +6,18 @@ enum Operations {
     Mul,
     Print,
     Halt,
-    Jump(usize),
-    JumpIfZero(usize),
     Dup,
     Pop,
     Swap,
     Div,
     Mod,
+    Jump(usize),
+    JumpIfZero(usize),
     JumpIfNotZero(usize),
+    JumpIfNeg(usize),
+    JumpIfNotNeg(usize),
+    JumpIfPos(usize),
+    JumpIfNotPos(usize),
 }
 
 #[derive(Debug)]
@@ -58,6 +62,10 @@ impl VM {
                 Operations::Div => self.stack_div()?,
                 Operations::Mod => self.stack_mod()?,
                 Operations::JumpIfNotZero(dst) => self.stack_jump_if_not_zero(dst)?,
+                Operations::JumpIfNeg(dst) => self.stack_jump_if_neg(dst)?,
+                Operations::JumpIfNotNeg(dst) => self.stack_jump_if_not_neg(dst)?,
+                Operations::JumpIfPos(dst) => self.stack_jump_if_pos(dst)?,
+                Operations::JumpIfNotPos(dst) => self.stack_jump_if_not_pos(dst)?,
             }
             self._program_counter += 1;
             self._step_number += 1;
@@ -82,25 +90,30 @@ impl VM {
         self._stack.push(value_1 + value_2);
         Ok(())
     }
+
     fn stack_sub(&mut self) -> Result<(), VMError> {
         let value_1 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
         let value_2 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
         self._stack.push(value_2 - value_1);
         Ok(())
     }
+
     fn stack_mul(&mut self) -> Result<(), VMError> {
         let value_1 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
         let value_2 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
         self._stack.push(value_1 * value_2);
         Ok(())
     }
+
     fn stack_print(&mut self) -> Result<i64, VMError> {
         self._stack.pop().ok_or(VMError::StackUnderflow)
     }
+
     fn stack_halt(&mut self) -> Result<(), VMError> {
         self._halted = true;
         Ok(())
     }
+
     fn stack_jump(&mut self, destination: usize) -> Result<(), VMError> {
         if destination > self._instructions.len() {
             return Err(VMError::InvalidJump);
@@ -108,6 +121,7 @@ impl VM {
         self._program_counter = destination - 1;
         Ok(())
     }
+
     fn stack_jump_if_zero(&mut self, destination: usize) -> Result<(), VMError> {
         let value_1 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
 
@@ -122,6 +136,7 @@ impl VM {
         self._program_counter = destination - 1;
         Ok(())
     }
+
     fn stack_jump_if_not_zero(&mut self, destination: usize) -> Result<(), VMError> {
         let value_1 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
 
@@ -136,6 +151,67 @@ impl VM {
         self._program_counter = destination - 1;
         Ok(())
     }
+
+    fn stack_jump_if_neg(&mut self, destination: usize) -> Result<(), VMError> {
+        let value_1 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
+
+        if value_1 >= 0 {
+            return Ok(());
+        }
+
+        if destination > self._instructions.len() {
+            return Err(VMError::InvalidJump);
+        }
+
+        self._program_counter = destination - 1;
+        Ok(())
+    }
+
+    fn stack_jump_if_not_neg(&mut self, destination: usize) -> Result<(), VMError> {
+        let value_1 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
+
+        if value_1 < 0 {
+            return Ok(());
+        }
+
+        if destination > self._instructions.len() {
+            return Err(VMError::InvalidJump);
+        }
+
+        self._program_counter = destination - 1;
+        Ok(())
+    }
+
+    fn stack_jump_if_pos(&mut self, destination: usize) -> Result<(), VMError> {
+        let value_1 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
+
+        if value_1 <= 0 {
+            return Ok(());
+        }
+
+        if destination > self._instructions.len() {
+            return Err(VMError::InvalidJump);
+        }
+
+        self._program_counter = destination - 1;
+        Ok(())
+    }
+
+    fn stack_jump_if_not_pos(&mut self, destination: usize) -> Result<(), VMError> {
+        let value_1 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
+
+        if value_1 > 0 {
+            return Ok(());
+        }
+
+        if destination > self._instructions.len() {
+            return Err(VMError::InvalidJump);
+        }
+
+        self._program_counter = destination - 1;
+        Ok(())
+    }
+
     fn stack_dup(&mut self) -> Result<(), VMError> {
         let value_1 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
         self._stack.push(value_1);
@@ -215,6 +291,34 @@ fn get_token(input: &str) -> Result<Operations, VMError> {
                     Ok(x) => Operations::JumpIfNotZero(x),
                     Err(_) => return Err(VMError::NotPushingANumber),
                 }
+            } else if input.starts_with("JumpIfNeg") {
+                let number_stringed: &str = trim_value(input);
+
+                match number_stringed.parse::<usize>() {
+                    Ok(x) => Operations::JumpIfNeg(x),
+                    Err(_) => return Err(VMError::NotPushingANumber),
+                }
+            } else if input.starts_with("JumpIfNotNeg") {
+                let number_stringed: &str = trim_value(input);
+
+                match number_stringed.parse::<usize>() {
+                    Ok(x) => Operations::JumpIfNotNeg(x),
+                    Err(_) => return Err(VMError::NotPushingANumber),
+                }
+            } else if input.starts_with("JumpIfPos") {
+                let number_stringed: &str = trim_value(input);
+
+                match number_stringed.parse::<usize>() {
+                    Ok(x) => Operations::JumpIfPos(x),
+                    Err(_) => return Err(VMError::NotPushingANumber),
+                }
+            } else if input.starts_with("JumpIfNotPos") {
+                let number_stringed: &str = trim_value(input);
+
+                match number_stringed.parse::<usize>() {
+                    Ok(x) => Operations::JumpIfNotPos(x),
+                    Err(_) => return Err(VMError::NotPushingANumber),
+                }
             } else if input.starts_with("Jump") {
                 let number_stringed: &str = trim_value(input);
 
@@ -232,23 +336,31 @@ fn get_token(input: &str) -> Result<Operations, VMError> {
 
 fn tokenize_instructions(input: &str, separator: char) -> Result<Vec<Operations>, VMError> {
     let mut tokens: Vec<Operations> = vec![];
-    for word in input.split(separator) {
-        let word_trimmed = word.trim();
-        if word_trimmed.is_empty() {
+    for line in input.split(separator) {
+        let line_trimmed = line.trim();
+        if line_trimmed.starts_with('#') || line_trimmed.is_empty() {
             continue;
         }
-        tokens.push(get_token(word_trimmed)?);
+        'word_separator: for word in line_trimmed.split(' ') {
+            if word.starts_with('#') {
+                break 'word_separator;
+            }
+            if word.is_empty() {
+                continue;
+            }
+            tokens.push(get_token(word)?);
+        }
     }
 
     return Ok(tokens);
 }
 
 fn main() {
-    let file_content: String =
-        match std::fs::read_to_string("test_programs/test_program_push_dup.mvm") {
-            Ok(x) => x,
-            Err(x) => panic!("{:?}", x),
-        };
+    let test_file = "test_program_signjumps.mvm";
+    let file_content: String = match std::fs::read_to_string(format!("test_programs/{test_file}")) {
+        Ok(x) => x,
+        Err(x) => panic!("{:?}", x),
+    };
 
     let instructions = (file_content.as_str(), '\n');
     //let instructions = ("Push(2), Push(3), Add, Push(4), Mul, Print, Halt", ',');

@@ -3,6 +3,6 @@
         Print
         Push(1)
         Sub
-        Dup
+        Dup # hola Dup
         JumpIfNotZero(1)
         Halt

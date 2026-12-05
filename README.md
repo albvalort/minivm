@@ -56,11 +56,12 @@ The program to run is set in `main.rs`.
  
 - [x] `Pop`: drop the top of the stack
 - [x] `Swap`: swap the top two numbers
-- [ ] Comments in programs (everything after `#`)
+- [x] Comments in programs (everything after `#`)
 - [x] `Div` and `Mod`, with a `DivisionByZero` error
 - [x] `JumpIfNotZero(n)`
 - [x] Programs on many lines, one instruction per line
-- [ ] Comparisons: `Eq`, `Lt`, `Gt`
+- [ ] Sign jumps: `JumpIfNeg(n)`, `JumpIfNotNeg(n)`, `JumpIfPos(n)`, `JumpIfNotPos(n)`
+- [ ] `Cmp`: pop two numbers and push -1, 0 or 1 (like `lcmp` in the JVM)
 - [x] Step limit, to stop infinite loops
 - [ ] Labels (`loop:`) instead of instruction numbers
 - [ ] `Neg`, `Inc` and `Dec`

@@ -1,0 +1,59 @@
+# --- Part 1: sign of every number from -3 to 3 ---
+        Push(-3)            # 0   i = -3
+        Dup                 # 1   loop top
+        JumpIfNeg(8)        # 2   i < 0 -> negative case
+        Dup                 # 3
+        JumpIfPos(11)       # 4   i > 0 -> positive case
+        Push(0)             # 5   zero case
+        Print               # 6
+        Jump(13)            # 7
+        Push(-1)            # 8   negative case
+        Print               # 9
+        Jump(13)            # 10
+        Push(1)             # 11  positive case
+        Print               # 12
+        Push(1)             # 13  i = i + 1
+        Add                 # 14
+        Dup                 # 15  test: i - 3
+        Push(3)             # 16
+        Sub                 # 17
+        JumpIfNotPos(1)     # 18  i - 3 <= 0 -> keep looping
+        Pop                 # 19  drop the last i
+
+# --- Part 2: absolute value (negate only if negative) ---
+        Push(-5)            # 20
+        Dup                 # 21
+        JumpIfNotNeg(26)    # 22  x >= 0 -> skip the negation
+        Push(0)             # 23
+        Swap                # 24
+        Sub                 # 25  0 - x
+        Print               # 26  prints 5
+
+        Push(4)             # 27
+        Dup                 # 28
+        JumpIfNotNeg(33)    # 29  jumps, 4 is already positive
+        Push(0)             # 30
+        Swap                # 31
+        Sub                 # 32
+        Print               # 33  prints 4
+
+# --- Part 3: count up from -3 while negative ---
+        Push(-3)            # 34
+        Dup                 # 35  loop top
+        Print               # 36
+        Push(1)             # 37
+        Add                 # 38
+        Dup                 # 39
+        JumpIfNeg(35)       # 40  still negative -> repeat
+        Pop                 # 41  drop the final 0
+
+# --- Part 4: count down from 3 to 0 (included) ---
+        Push(3)             # 42
+        Dup                 # 43  loop top
+        Print               # 44
+        Push(1)             # 45
+        Sub                 # 46
+        Dup                 # 47
+        JumpIfNotNeg(43)    # 48  still >= 0 -> repeat
+        Pop                 # 49  drop the final -1
+        Halt                # 50
