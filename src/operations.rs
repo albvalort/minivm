@@ -1,0 +1,22 @@
+#[derive(Debug, Clone)]
+pub enum Operations {
+    Push(i64),
+    Add,
+    Sub,
+    Mul,
+    Print,
+    Halt,
+    Dup,
+    Pop,
+    Swap,
+    Div,
+    Mod,
+    Jump(usize),
+    JumpIfZero(usize),
+    JumpIfNotZero(usize),
+    JumpIfNeg(usize),
+    JumpIfNotNeg(usize),
+    JumpIfPos(usize),
+    JumpIfNotPos(usize),
+    Cmp,
+}

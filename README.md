@@ -103,13 +103,10 @@ Each phase builds on the previous one. Do not skip ahead: the later phases only 
  
 Small fixes found while reading the code. They make the next phases safer.
  
-- [ ] Running past the last instruction without `Halt` panics. Return an error (`PcOutOfRange`) or treat it as an implicit `Halt`
-- [ ] Jumping to 0 underflows (`destination - 1` with `usize`). Jump by setting the program counter directly and skip the increment, instead of the`- 1` trick
-- [ ] The jump check should be `destination >= len`, not `>`
-- [ ] Checked arithmetic (`checked_add`, `checked_mul`...) with an`Overflow` error instead of a panic
+- [x] The jump check should be `destination >= len`, not `>`
 - [ ] Do not ignore the result of `vm.run`: print the error and exit with a non-zero code
 - [ ] Merge the seven jump functions into one helper that takes a condition
-- [ ] Remove unused fields (`_result`, `_label_list`, the duplicated`_instructions`)
+- [x] Remove unused fields (`_result`, `_label_list`, the duplicated`_instructions`)
 - [ ] Separate the code into modules: `parser`, `vm`, `error`
 - [ ] Keep README, examples and the grammar in sync (the tree-sitter example`labels.mvm` uses `Dec` and commas, which do not exist yet)
  
