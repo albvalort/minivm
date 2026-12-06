@@ -19,4 +19,10 @@ pub enum Operations {
     JumpIfPos(usize),
     JumpIfNotPos(usize),
     Cmp,
+    Neg,
+    Inc,
+    Dec,
+    Over,
+    Rot,
+    Input,
 }

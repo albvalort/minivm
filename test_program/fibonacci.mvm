@@ -1,0 +1,17 @@
+        Push(200)           # n
+        Push(0)           # a
+        Push(1)           # b
+loop:   Over              # n a b a
+        Print             # imprime a        -> n a b
+        Swap              # n b a
+        Over              # n b a b
+        Add               # n b a+b
+        Rot               # b a+b n
+        Push(1)
+        Sub               # b a+b n-1
+        Dup
+        JumpIfZero(done)  # si n-1 == 0, fin
+        Rot               # a+b n-1 b
+        Rot               # n-1 b a+b   (el contador vuelve abajo)
+        Jump(loop)
+done:   Halt

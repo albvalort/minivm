@@ -7,7 +7,7 @@ pub struct VM {
     pub _halted: bool,
     pub _step_number: usize,
     pub _debug_print: bool,
-    pub _step_limit: usize,
+    pub _step_limit: Option<usize>,
     pub _instructions: Vec<Operations>,
 }
 
@@ -36,13 +36,22 @@ impl VM {
                 Operations::JumpIfPos(dst) => self.stack_jump_if_pos(dst)?,
                 Operations::JumpIfNotPos(dst) => self.stack_jump_if_not_pos(dst)?,
                 Operations::Cmp => self.stack_cmp()?,
+                Operations::Dec => self.stack_dec()?,
+                Operations::Inc => self.stack_inc()?,
+                Operations::Neg => self.stack_neg()?,
+                Operations::Over => self.stack_over()?,
+                Operations::Rot => self.stack_rot()?,
+                Operations::Input => self.stack_input()?,
             }
             self._program_counter += 1;
             self._step_number += 1;
             if self._debug_print {
                 println!("{:?}", self._stack)
             }
-            if self._step_number > self._step_limit {
+
+            if let Some(x) = self._step_limit
+                && self._step_number > x
+            {
                 return Err(VMError::MaxStepsReached);
             }
         }
@@ -233,6 +242,56 @@ impl VM {
             self._stack.push(-1);
         }
 
+        Ok(())
+    }
+
+    fn stack_dec(&mut self) -> Result<(), VMError> {
+        let value_1 = self._stack.pop().ok_or(VMError::StackUnderflow)? - 1;
+        self._stack.push(value_1);
+        Ok(())
+    }
+
+    fn stack_inc(&mut self) -> Result<(), VMError> {
+        let value_1 = self._stack.pop().ok_or(VMError::StackUnderflow)? + 1;
+        self._stack.push(value_1);
+        Ok(())
+    }
+
+    fn stack_neg(&mut self) -> Result<(), VMError> {
+        let value_1 = -1 * self._stack.pop().ok_or(VMError::StackUnderflow)?;
+        self._stack.push(value_1);
+        Ok(())
+    }
+
+    fn stack_over(&mut self) -> Result<(), VMError> {
+        let value_1 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
+        let value_2 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
+        self._stack.push(value_2);
+        self._stack.push(value_1);
+        self._stack.push(value_2);
+        Ok(())
+    }
+
+    fn stack_rot(&mut self) -> Result<(), VMError> {
+        let value_1 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
+        let value_2 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
+        let value_3 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
+        self._stack.push(value_2);
+        self._stack.push(value_1);
+        self._stack.push(value_3);
+        Ok(())
+    }
+
+    fn stack_input(&mut self) -> Result<(), VMError> {
+        let mut s: String = String::new();
+        let _ = std::io::stdin()
+            .read_line(&mut s)
+            .map_err(|e| VMError::InputFailed(e.to_string()))?;
+        self._stack.push(
+            s.trim()
+                .parse::<i64>()
+                .map_err(|_| VMError::NotPushingANumber)?, //TODO: Create new error
+        );
         Ok(())
     }
 }

@@ -35,6 +35,12 @@ fn get_token(
         "Div" => Operations::Div,
         "Mod" => Operations::Mod,
         "Cmp" => Operations::Cmp,
+        "Neg" => Operations::Neg,
+        "Inc" => Operations::Inc,
+        "Dec" => Operations::Dec,
+        "Over" => Operations::Over,
+        "Rot" => Operations::Rot,
+        "Input" => Operations::Input,
         _ => {
             if input.0.starts_with("Push") {
                 let number_stringed: &str = trim_value(input.0);

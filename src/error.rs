@@ -9,6 +9,7 @@ pub enum VMError {
     DivisionByZero,
     MaxStepsReached,
     LabelNotFound(String),
+    InputFailed(String),
 }
 
 impl fmt::Display for VMError {
@@ -21,7 +22,7 @@ impl fmt::Display for VMError {
             VMError::InvalidJump => write!(f, "invalid jump"),
             VMError::DivisionByZero => write!(f, "division by zero"),
             VMError::MaxStepsReached => write!(f, "max steps of the vm"),
-            // _ => write!(f, "{self:?}"),
+            VMError::InputFailed(s) => write!(f, "input failed: {s}"), // _ => write!(f, "{self:?}"),
         }
     }
 }
