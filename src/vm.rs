@@ -9,6 +9,39 @@ pub struct VM {
     pub _debug_print: bool,
     pub _step_limit: Option<usize>,
     pub _instructions: Vec<Operations>,
+    pub _frame_stack: Vec<Frame>,
+    pub _frame_window: usize,
+}
+
+pub struct Frame {
+    pub return_adress: usize,
+    pub locals: Vec<Option<i64>>,
+}
+
+pub fn new(
+    debug_print: bool,
+    step_limit: Option<usize>,
+    instructions: Vec<Operations>,
+    frame_window: usize,
+) -> VM {
+    let mut vm = VM {
+        _debug_print: debug_print,
+        _step_limit: step_limit,
+        _instructions: instructions,
+        _stack: vec![],
+        _program_counter: 0,
+        _halted: false,
+        _step_number: 0,
+        _frame_stack: vec![],
+        _frame_window: frame_window,
+    };
+
+    vm._frame_stack.push(Frame {
+        return_adress: 0,
+        locals: vec![None; vm._frame_window],
+    });
+
+    return vm;
 }
 
 impl VM {
@@ -338,6 +371,14 @@ impl VM {
         let value_1 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
         let value_2 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
         self._stack.push(value_2 >> value_1);
+        Ok(())
+    }
+
+    fn stack_frame_new(&mut self, return_address: usize) -> Result<(), VMError> {
+        self._frame_stack.push(Frame {
+            return_adress: return_address + 1, // Logic of jump
+            locals: vec![None; self._frame_window],
+        });
         Ok(())
     }
 }

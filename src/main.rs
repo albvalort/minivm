@@ -7,7 +7,7 @@ use clap::Parser;
 use error::VMError;
 use operations::Operations;
 use parser::{clean_instructions, tokenize_instructions};
-use vm::VM;
+use vm::new;
 
 /// A small stack based virtual machine
 #[derive(Parser)]
@@ -48,15 +48,7 @@ fn main() {
 
     println!("{:?}", tokenized_instructions);
 
-    let mut vm = VM {
-        _stack: vec![],
-        _program_counter: 0,
-        _halted: false,
-        _step_number: 0,
-        _debug_print: cli.trace,
-        _step_limit: cli.max_steps,
-        _instructions: tokenized_instructions,
-    };
+    let mut vm = vm::new(cli.trace, cli.max_steps, tokenized_instructions, 256);
 
     println!("Start program counter: {:?}", vm._program_counter);
     if let Err(e) = vm.run() {
