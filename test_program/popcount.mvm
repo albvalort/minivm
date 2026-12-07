@@ -1,0 +1,15 @@
+        Input               # n
+        Push(0)             # n count
+loop:   Over                # n count n
+        JumpIfZero(done)    # si n == 0, fin
+        Over                # n count n
+        Push(1)
+        And                 # n count bit
+        Add                 # n count+bit
+        Swap                # count n
+        Push(1)
+        Shr                 # count n>>1
+        Swap                # n>>1 count
+        Jump(loop)
+done:   Print               # imprime count
+        Halt

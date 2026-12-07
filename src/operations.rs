@@ -25,4 +25,10 @@ pub enum Operations {
     Over,
     Rot,
     Input,
+    And,
+    Or,
+    Xor,
+    Not,
+    Shl,
+    Shr,
 }

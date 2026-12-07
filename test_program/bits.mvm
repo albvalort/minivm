@@ -1,0 +1,47 @@
+        Push(12)
+        Push(10)
+        And
+        Print               # 8
+        Push(12)
+        Push(10)
+        Or
+        Print               # 14
+        Push(12)
+        Push(10)
+        Xor
+        Print               # 6
+        Push(0)
+        Not
+        Print               # -1
+        Push(1)
+        Push(4)
+        Shl
+        Print               # 16
+        Push(-16)
+        Push(2)
+        Shr
+        Print               # -4
+
+# apagar el bit 1 de 15 (1111) -> 1101 = 13
+        Push(15)
+        Push(1)
+        Push(1)
+        Shl                 # 15 2
+        Not                 # 15 -3
+        And
+        Print               # 13
+
+# invertir el bit 0 de 5 (101) -> 100 = 4
+        Push(5)
+        Push(1)
+        Xor
+        Print               # 4
+
+# encender el bit 3 de 0 -> 8
+        Push(0)
+        Push(1)
+        Push(3)
+        Shl                 # 0 8
+        Or
+        Print               # 8
+        Halt

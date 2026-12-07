@@ -42,6 +42,12 @@ impl VM {
                 Operations::Over => self.stack_over()?,
                 Operations::Rot => self.stack_rot()?,
                 Operations::Input => self.stack_input()?,
+                Operations::And => self.stack_and()?,
+                Operations::Or => self.stack_or()?,
+                Operations::Xor => self.stack_xor()?,
+                Operations::Not => self.stack_not()?,
+                Operations::Shl => self.stack_shl()?,
+                Operations::Shr => self.stack_shr()?,
             }
             self._program_counter += 1;
             self._step_number += 1;
@@ -292,6 +298,46 @@ impl VM {
                 .parse::<i64>()
                 .map_err(|_| VMError::NotPushingANumber)?, //TODO: Create new error
         );
+        Ok(())
+    }
+
+    fn stack_and(&mut self) -> Result<(), VMError> {
+        let value_1 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
+        let value_2 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
+        self._stack.push(value_1 & value_2);
+        Ok(())
+    }
+
+    fn stack_or(&mut self) -> Result<(), VMError> {
+        let value_1 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
+        let value_2 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
+        self._stack.push(value_1 | value_2);
+        Ok(())
+    }
+
+    fn stack_xor(&mut self) -> Result<(), VMError> {
+        let value_1 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
+        let value_2 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
+        self._stack.push(value_1 ^ value_2);
+        Ok(())
+    }
+
+    fn stack_not(&mut self) -> Result<(), VMError> {
+        let value_1 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
+        self._stack.push(!value_1);
+        Ok(())
+    }
+    fn stack_shl(&mut self) -> Result<(), VMError> {
+        let value_1 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
+        let value_2 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
+        self._stack.push(value_2 << value_1);
+        Ok(())
+    }
+
+    fn stack_shr(&mut self) -> Result<(), VMError> {
+        let value_1 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
+        let value_2 = self._stack.pop().ok_or(VMError::StackUnderflow)?;
+        self._stack.push(value_2 >> value_1);
         Ok(())
     }
 }
